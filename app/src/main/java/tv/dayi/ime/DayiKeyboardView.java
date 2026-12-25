@@ -21,7 +21,7 @@ public final class DayiKeyboardView extends View {
     static final String[] KEY_ROWS = {"1234567890", "qwertyuiop", "asdfghjkl;", "zxcvbnm,./"};
 
     static final int T_KEY = 0, T_CAND = 1, T_PREV = 2, T_NEXT = 3, T_ROOTS = 4,
-            T_DEL = 10, T_SYM = 11, T_SPACE = 12, T_MODE = 13, T_CLEAR = 14, T_ENTER = 15;
+            T_DEL = 10, T_SYM = 11, T_SPACE = 12, T_MODE = 13, T_CLEAR = 14, T_ENTER = 15, T_SWITCH = 16;
 
     private static final String SEL_KEYS = "'[]-\\\"()_|";
 
@@ -166,9 +166,9 @@ public final class DayiKeyboardView extends View {
         }
 
         List<Item> fn = new ArrayList<>();
-        float[] widths = {1.5f, 1f, 3f, 1.5f, 1f, 2f};
-        int[] types = {T_DEL, T_SYM, T_SPACE, T_MODE, T_CLEAR, T_ENTER};
-        String[] labels = {"⌫ 刪除", "符號", "空白", zh ? "中 / 英" : "英 / 中", "清除", ime.enterLabel()};
+        float[] widths = {1.5f, 1f, 2f, 1.5f, 1f, 1f, 2f};
+        int[] types = {T_DEL, T_SYM, T_SPACE, T_MODE, T_SWITCH, T_CLEAR, T_ENTER};
+        String[] labels = {"⌫ 刪除", "符號", "空白", zh ? "中 / 英" : "英 / 中", "換鍵盤", "清除", ime.enterLabel()};
         x = pad;
         for (int i = 0; i < types.length; i++) {
             Item it = new Item(types[i]);
@@ -273,6 +273,11 @@ public final class DayiKeyboardView extends View {
             case T_KEY:
             case T_SYM:
                 ime.onSoftKey(it.ch);
+                // Nothing left to type for this code: go straight to the first candidate.
+                if (ime.composer().isComplete()) {
+                    curRow = 0;
+                    curCol = 0;
+                }
                 break;
             case T_CAND:
                 ime.onSoftCandidate(it.index);
@@ -293,6 +298,9 @@ public final class DayiKeyboardView extends View {
                 break;
             case T_MODE:
                 ime.toggleMode();
+                break;
+            case T_SWITCH:
+                ime.switchKeyboard();
                 break;
             case T_CLEAR:
                 ime.onSoftClear();

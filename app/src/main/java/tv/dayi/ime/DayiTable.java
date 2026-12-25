@@ -9,8 +9,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Dayi code table in the fcitx5 "table" text format:
@@ -23,6 +25,8 @@ public final class DayiTable {
     public static final String DEFAULT_KEYS = ",./0123456789;abcdefghijklmnopqrstuvwxyz=";
 
     private final Map<String, List<String>> entries = new HashMap<>(20000);
+    /** Every code that is the start of a longer code. */
+    private final Set<String> prefixes = new HashSet<>(16000);
     private final Map<Character, String> roots = new HashMap<>();
     private int maxLength = 4;
     private String keyCode = DEFAULT_KEYS;
@@ -69,6 +73,7 @@ public final class DayiTable {
             if (list == null) {
                 list = new ArrayList<>(2);
                 t.entries.put(code, list);
+                for (int i = 1; i < code.length(); i++) t.prefixes.add(code.substring(0, i));
             }
             if (!list.contains(value)) list.add(value);
         }
@@ -86,6 +91,11 @@ public final class DayiTable {
     public List<String> lookup(String code) {
         List<String> l = entries.get(code);
         return l == null ? Collections.<String>emptyList() : Collections.unmodifiableList(l);
+    }
+
+    /** True if the code has candidates and no longer code starts with it. */
+    public boolean isFinal(String code) {
+        return entries.containsKey(code) && !prefixes.contains(code);
     }
 
     public boolean isKey(char c) {

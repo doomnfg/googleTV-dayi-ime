@@ -8,10 +8,14 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodInfo;
+import android.view.inputmethod.InputMethodManager;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -209,6 +213,19 @@ public class DayiImeService extends InputMethodService {
         if (composer.isComposing()) commit(composer.pickHighlighted());
         performEnter();
         updateUi();
+    }
+
+    /** Switches to the other enabled keyboard; with several to choose from, shows the system picker. */
+    void switchKeyboard() {
+        composer.clear();
+        updateUi();
+        InputMethodManager imm = getSystemService(InputMethodManager.class);
+        List<String> others = new ArrayList<>();
+        for (InputMethodInfo info : imm.getEnabledInputMethodList()) {
+            if (!info.getPackageName().equals(getPackageName())) others.add(info.getId());
+        }
+        if (others.size() == 1) switchInputMethod(others.get(0));
+        else imm.showInputMethodPicker();
     }
 
     void toggleMode() {

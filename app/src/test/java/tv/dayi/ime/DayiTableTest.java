@@ -110,6 +110,25 @@ public class DayiTableTest {
     }
 
     @Test
+    public void completeOnlyWhenNoLongerCodeExists() throws Exception {
+        DayiTable t = DayiTable.parse(new StringReader("KeyCode=abc\n[Data]\na 一\nabc 二\nabc 三\n"));
+        DayiComposer c = new DayiComposer(t);
+        assertFalse(c.isComplete());
+        c.append('a');
+        assertFalse(c.isComplete()); // has a candidate, but "abc" can still follow
+        c.append('b');
+        assertFalse(c.isComplete()); // no candidates yet
+        c.append('c');
+        assertTrue(c.isComplete());
+        c.append('a');
+        assertFalse(c.isComplete()); // unknown code
+        c.backspace();
+        assertTrue(c.isComplete());
+        c.pick(1);
+        assertFalse(c.isComplete());
+    }
+
+    @Test
     public void parsesSmallTableWithTabsAndDuplicates() throws Exception {
         String src = "# comment\nLength=3\nKeyCode=abc\n[Data]\n&a\t甲\na\t一\na  二\na 一\nab\t三\n";
         DayiTable t = DayiTable.parse(new StringReader(src));

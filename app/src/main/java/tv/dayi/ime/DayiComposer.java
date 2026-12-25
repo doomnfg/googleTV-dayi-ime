@@ -30,6 +30,11 @@ public final class DayiComposer {
         return code.toString();
     }
 
+    /** True when no further key can lead to another character, so only choosing is left. */
+    public boolean isComplete() {
+        return table.isFinal(code.toString());
+    }
+
     public String roots() {
         return table.rootsFor(code);
     }

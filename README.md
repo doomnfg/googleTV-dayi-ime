@@ -2,7 +2,7 @@
 
 給 Android TV / Google TV 用的大易（三碼）輸入法，純 Java、無任何第三方相依套件，只用 `android.inputmethodservice`。
 
-- **遙控器（D-pad）**：螢幕鍵盤，QWERTY 排列（`1234567890` / `qwertyuiop` / `asdfghjkl;` / `zxcvbnm,./`），每鍵大字顯示大易字根、小字顯示英文鍵。功能列：刪除、符號（`=`，標點）、空白、中/英、清除、Enter（依欄位顯示「搜尋 / 前往 / 完成…」並送出 editor action）。最上方是字根/候選字列，用上下左右移動、OK 選字。BACK：有輸入中的碼時先清除，否則收起鍵盤。
+- **遙控器（D-pad）**：螢幕鍵盤，QWERTY 排列（`1234567890` / `qwertyuiop` / `asdfghjkl;` / `zxcvbnm,./`），每鍵大字顯示大易字根、小字顯示英文鍵。功能列：刪除、符號（`=`，標點）、空白、中/英、換鍵盤、清除、Enter（依欄位顯示「搜尋 / 前往 / 完成…」並送出 editor action）。最上方是字根/候選字列，用上下左右移動、OK 選字；這組碼後面不能再接其他鍵時，游標會自動跳到第一個候選字。BACK：有輸入中的碼時先清除，否則收起鍵盤。
 - **實體 USB / 藍牙鍵盤**：標準大易打法，`, . / 0-9 ; a-z =` 組碼（最多 4 碼），只顯示一條候選列（不顯示整個螢幕鍵盤）。
   - 空白：送出目前反白的候選字（沒有碼時送出空白）
   - 選字鍵：`' [ ] - \` 對應第 1–5 個，`" ( ) _ |` 對應第 6–10 個
@@ -27,15 +27,19 @@ $env:ANDROID_HOME = 'C:\java\Android_SDK'
 $adb = 'C:\java\Android_SDK\platform-tools\adb.exe'   # 換成你的 adb 路徑
 $tv = '192.168.1.50:5555'   # 換成你電視的 IP
 & $adb connect $tv
-& $adb -s $tv install -r dist\googleTV-dayi-ime-0.1.apk   # 或自己建置的 APK
+& $adb -s $tv install -r dist\googleTV-dayi-ime-0.2.apk   # 或自己建置的 APK
 & $adb -s $tv shell ime enable tv.dayi.ime/.DayiImeService
 & $adb -s $tv shell ime set    tv.dayi.ime/.DayiImeService
 ```
 
 （剛安裝完系統可能要一兩秒才會列出新的輸入法；`ime enable` 失敗時稍等再試。）
-也可以在電視「設定 → 系統 → 鍵盤」裡切換。
 
-## 切回 TCL 原本的鍵盤
+## 用遙控器切換鍵盤
+
+- **大易 → 其他鍵盤**：按大易鍵盤最下排的「換鍵盤」。只啟用一套其他鍵盤時直接切過去，有多套時跳出系統選單。
+- **其他鍵盤 → 大易**：主畫面的「大易」圖示會打開系統的輸入法選單，選「大易」即可（TCL 鍵盤自己沒有切換鍵）。大易還沒啟用時，圖示會打開鍵盤設定。
+
+## 用 adb 切回 TCL 原本的鍵盤
 
 ```powershell
 & $adb -s $tv shell ime set com.tcl.inputmethod.international/.T_IME
@@ -58,6 +62,7 @@ app/src/main/java/tv/dayi/ime/
   DayiComposer.java     組碼、翻頁、反白、選字（無 Android 相依，可單元測試）
   DayiKeyboardView.java 自繪鍵盤 / 候選列，自己管理 D-pad 游標
   DayiImeService.java   InputMethodService，按鍵分派與送字
+  PickerActivity.java   主畫面圖示，打開系統輸入法選單
 app/src/main/assets/dayi3.txt             大易三碼碼表（原檔照原樣附上）
 app/src/test/java/tv/dayi/ime/DayiTableTest.java
 third_party/dayi3/                        碼表來源與授權
